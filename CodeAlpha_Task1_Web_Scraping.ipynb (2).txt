@@ -1,0 +1,357 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": []
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "code",
+      "source": [],
+      "metadata": {
+        "id": "YHYoVHBrhnor"
+      },
+      "execution_count": 22,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "\n",
+        "import requests\n",
+        "from bs4 import BeautifulSoup\n",
+        "import pandas as pd\n",
+        "import time\n",
+        "\n",
+        "print(\"All required libraries imported successfully!\")\n"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "pErFzsCVgvgI",
+        "outputId": "8ad12c02-dd12-4090-82be-d6137ba051c8"
+      },
+      "execution_count": 23,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "All required libraries imported successfully!\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "## Step 3: Connecting to the Website"
+      ],
+      "metadata": {
+        "id": "pfYT_MSohiPF"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "\n",
+        "import requests\n",
+        "from bs4 import BeautifulSoup\n",
+        "\n",
+        "url = \"https://books.toscrape.com/\"\n",
+        "\n",
+        "response = requests.get(url, timeout=20)\n",
+        "\n",
+        "print(\"Status Code:\", response.status_code)\n",
+        "\n",
+        "print(\"Website connected successfully!\" if response.status_code == 200 else \"Connection failed.\")\n",
+        "\n",
+        "soup = BeautifulSoup(response.text, \"html.parser\")\n",
+        "\n",
+        "print(\"Website Title:\", soup.title.get_text(strip=True))\n"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "8BGXtu7rpgaG",
+        "outputId": "9d982e9d-3129-48d4-e524-19d41458f275"
+      },
+      "execution_count": 24,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Status Code: 200\n",
+            "Website connected successfully!\n",
+            "Website Title: All products | Books to Scrape - Sandbox\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "\n",
+        "books = soup.select(\"article.product_pod\")\n",
+        "\n",
+        "print(\"Total books found:\", len(books))\n",
+        "\n",
+        "titles = [b.h3.a.get(\"title\") for b in books[:5]]\n",
+        "prices = [b.select_one(\".price_color\").get_text(strip=True) for b in books[:5]]\n",
+        "ratings = [b.select_one(\".star-rating\")[\"class\"][1] for b in books[:5]]\n",
+        "availability = [b.select_one(\".availability\").get_text(strip=True) for b in books[:5]]\n",
+        "\n",
+        "df_preview = pd.DataFrame({\"Title\": titles, \"Price\": prices, \"Rating\": ratings, \"Availability\": availability})\n",
+        "\n",
+        "print(df_preview.to_string(index=False))"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "hfqGE-EerkC8",
+        "outputId": "2fe9aed4-3626-4015-bd11-a863ab09c9c9"
+      },
+      "execution_count": 25,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Total books found: 20\n",
+            "                                Title   Price Rating Availability\n",
+            "                 A Light in the Attic Â£51.77  Three     In stock\n",
+            "                   Tipping the Velvet Â£53.74    One     In stock\n",
+            "                           Soumission Â£50.10    One     In stock\n",
+            "                        Sharp Objects Â£47.82   Four     In stock\n",
+            "Sapiens: A Brief History of Humankind Â£54.23   Five     In stock\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "\n",
+        "import pandas as pd\n"
+      ],
+      "metadata": {
+        "id": "ZBOadpOdr3r0"
+      },
+      "execution_count": 26,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "\n",
+        "import requests\n",
+        "import pandas as pd\n",
+        "from bs4 import BeautifulSoup\n",
+        "import time\n",
+        "\n",
+        "base_url = \"https://books.toscrape.com/catalogue/page-{}.html\"\n",
+        "\n",
+        "pages = [BeautifulSoup(requests.get(base_url.format(p), timeout=20).text, \"html.parser\") for p in range(1, 4)]\n",
+        "\n",
+        "all_books = [{\"Page\": p, \"Title\": b.h3.a.get(\"title\"), \"Price\": b.select_one(\".price_color\").get_text(strip=True), \"Rating\": b.select_one(\".star-rating\")[\"class\"][1], \"Availability\": b.select_one(\".availability\").get_text(strip=True)} for p, soup in enumerate(pages, start=1) for b in soup.select(\"article.product_pod\")]\n",
+        "\n",
+        "df = pd.DataFrame(all_books)\n",
+        "\n",
+        "print(\"Total books scraped:\", len(df))\n",
+        "print(df.head(10).to_string(index=False))\n",
+        "\n",
+        "df.to_csv(\"books_dataset.csv\", index=False)\n",
+        "\n",
+        "print(\"CSV file saved successfully!\")\n"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "UpYbi_wuuLuz",
+        "outputId": "98c04c10-6f05-49a2-9cbc-0baead962e86"
+      },
+      "execution_count": 27,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Total books scraped: 60\n",
+            " Page                                                                                          Title   Price Rating Availability\n",
+            "    1                                                                           A Light in the Attic Â£51.77  Three     In stock\n",
+            "    1                                                                             Tipping the Velvet Â£53.74    One     In stock\n",
+            "    1                                                                                     Soumission Â£50.10    One     In stock\n",
+            "    1                                                                                  Sharp Objects Â£47.82   Four     In stock\n",
+            "    1                                                          Sapiens: A Brief History of Humankind Â£54.23   Five     In stock\n",
+            "    1                                                                                The Requiem Red Â£22.65    One     In stock\n",
+            "    1                                             The Dirty Little Secrets of Getting Your Dream Job Â£33.34   Four     In stock\n",
+            "    1        The Coming Woman: A Novel Based on the Life of the Infamous Feminist, Victoria Woodhull Â£17.93  Three     In stock\n",
+            "    1 The Boys in the Boat: Nine Americans and Their Epic Quest for Gold at the 1936 Berlin Olympics Â£22.60   Four     In stock\n",
+            "    1                                                                                The Black Maria Â£52.15    One     In stock\n",
+            "CSV file saved successfully!\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "\n",
+        "from google.colab import files\n",
+        "\n",
+        "files.download(\"books_dataset.csv\")\n"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 17
+        },
+        "id": "zZZrYglmuWtl",
+        "outputId": "97ec3784-ecf2-4161-fe6c-b32a39325e06"
+      },
+      "execution_count": 28,
+      "outputs": [
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<IPython.core.display.Javascript object>"
+            ],
+            "application/javascript": [
+              "\n",
+              "    async function download(id, filename, size) {\n",
+              "      if (!google.colab.kernel.accessAllowed) {\n",
+              "        return;\n",
+              "      }\n",
+              "      const div = document.createElement('div');\n",
+              "      const label = document.createElement('label');\n",
+              "      label.textContent = `Downloading \"${filename}\": `;\n",
+              "      div.appendChild(label);\n",
+              "      const progress = document.createElement('progress');\n",
+              "      progress.max = size;\n",
+              "      div.appendChild(progress);\n",
+              "      document.body.appendChild(div);\n",
+              "\n",
+              "      const buffers = [];\n",
+              "      let downloaded = 0;\n",
+              "\n",
+              "      const channel = await google.colab.kernel.comms.open(id);\n",
+              "      // Send a message to notify the kernel that we're ready.\n",
+              "      channel.send({})\n",
+              "\n",
+              "      for await (const message of channel.messages) {\n",
+              "        // Send a message to notify the kernel that we're ready.\n",
+              "        channel.send({})\n",
+              "        if (message.buffers) {\n",
+              "          for (const buffer of message.buffers) {\n",
+              "            buffers.push(buffer);\n",
+              "            downloaded += buffer.byteLength;\n",
+              "            progress.value = downloaded;\n",
+              "          }\n",
+              "        }\n",
+              "      }\n",
+              "      const blob = new Blob(buffers, {type: 'application/binary'});\n",
+              "      const a = document.createElement('a');\n",
+              "      a.href = window.URL.createObjectURL(blob);\n",
+              "      a.download = filename;\n",
+              "      div.appendChild(a);\n",
+              "      a.click();\n",
+              "      div.remove();\n",
+              "    }\n",
+              "  "
+            ]
+          },
+          "metadata": {}
+        },
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "<IPython.core.display.Javascript object>"
+            ],
+            "application/javascript": [
+              "download(\"download_e013fec6-edbc-4fe7-9b0a-d19447547172\", \"books_dataset.csv\", 4064)"
+            ]
+          },
+          "metadata": {}
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "\n",
+        "import pandas as pd\n",
+        "\n",
+        "df = pd.read_csv(\"books_dataset.csv\")\n",
+        "\n",
+        "print(\"Dataset shape:\", df.shape)\n",
+        "\n",
+        "print(\"\\nColumn names:\")\n",
+        "print(df.columns.tolist())\n",
+        "\n",
+        "print(\"\\nMissing values:\")\n",
+        "print(df.isnull().sum())\n",
+        "\n",
+        "print(\"\\nDataset information:\")\n",
+        "df.info()\n"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "-o6iqjJYugdW",
+        "outputId": "459ad72d-48ac-475c-da1f-adaed82c2f7f"
+      },
+      "execution_count": 29,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Dataset shape: (60, 5)\n",
+            "\n",
+            "Column names:\n",
+            "['Page', 'Title', 'Price', 'Rating', 'Availability']\n",
+            "\n",
+            "Missing values:\n",
+            "Page            0\n",
+            "Title           0\n",
+            "Price           0\n",
+            "Rating          0\n",
+            "Availability    0\n",
+            "dtype: int64\n",
+            "\n",
+            "Dataset information:\n",
+            "<class 'pandas.core.frame.DataFrame'>\n",
+            "RangeIndex: 60 entries, 0 to 59\n",
+            "Data columns (total 5 columns):\n",
+            " #   Column        Non-Null Count  Dtype \n",
+            "---  ------        --------------  ----- \n",
+            " 0   Page          60 non-null     int64 \n",
+            " 1   Title         60 non-null     object\n",
+            " 2   Price         60 non-null     object\n",
+            " 3   Rating        60 non-null     object\n",
+            " 4   Availability  60 non-null     object\n",
+            "dtypes: int64(1), object(4)\n",
+            "memory usage: 2.5+ KB\n"
+          ]
+        }
+      ]
+    }
+  ]
+}
