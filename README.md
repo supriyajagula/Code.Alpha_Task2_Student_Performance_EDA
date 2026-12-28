@@ -2,15 +2,15 @@ Student Performance Analysis – Exploratory Data Analysis (EDA)
 
 Project Overview
 
-This project focuses on analyzing student performance using Python and Exploratory Data Analysis (EDA). The goal is to understand the factors that influence students' academic performance.
+This project analyzes student academic performance using Python and Exploratory Data Analysis (EDA).
 
 Objectives
 
-- Analyze student scores in different subjects.
+- Analyze student scores in Mathematics, Reading and Writing.
 - Compare performance based on gender.
+- Study the impact of parental education.
+- Analyze lunch type and test preparation.
 - Identify relationships between subject scores.
-- Explore patterns and trends in student performance.
-- Visualize data using graphs and charts.
 
 Technologies Used
 
@@ -26,24 +26,25 @@ Analysis Performed
 - Dataset loading and inspection
 - Data cleaning
 - Missing value analysis
-- Duplicate value checking
 - Descriptive statistics
 - Gender-wise performance analysis
+- Parental education analysis
+- Lunch type analysis
+- Test preparation analysis
 - Correlation analysis
-- Data visualization using histograms, boxplots and heatmaps
+- Data visualization
 
-Key Findings
+Dataset
 
-The analysis explores differences in student scores across subjects and identifies relationships between academic performance measures.
-
-Conclusion
-
-Exploratory Data Analysis helps understand student performance patterns and identify relationships among different academic factors.
+Student Performance dataset containing demographic information and Mathematics, Reading and Writing scores.
 
 Project Files
 
 - "CodeAlpha_Task2_Student_Performance_EDA.ipynb" – Jupyter Notebook containing the analysis.
-- Dataset – Student performance dataset.
+
+Conclusion
+
+The analysis explores student performance patterns and relationships between academic scores and student background factors.
 
 Author
 
@@ -51,4 +52,4 @@ Supriya Gajula
 
 Internship
 
-CodeAlpha – Data Analytics Internship
+CodeAlpha Data Analytics Internship
